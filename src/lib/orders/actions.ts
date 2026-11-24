@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/env'
 import { createPublicClient } from '@/lib/supabase/public'
 import { notifyNewOrder } from '@/lib/notify'
 import { sendServerPurchase } from '@/lib/tracking/server'
+import { sendToSendit } from '@/lib/sendit'
 import { cmiConfigured } from '@/lib/payments/cmi'
 import { ORDER_SOURCES, PAYMENT_METHODS } from '@/lib/types'
 
@@ -132,6 +133,8 @@ export async function placeOrder(raw: PlaceOrderInput): Promise<PlaceOrderResult
   after(async () => {
     await Promise.allSettled([
       notifyNewOrder(order.id),
+      // Only when the settings say "as soon as it is placed".
+      sendToSendit(order.id, 'placed'),
       sendServerPurchase({
         orderId: order.id,
         valueMad: order.total_mad,

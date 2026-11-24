@@ -7,8 +7,10 @@ import { STORE_TAG } from '@/lib/catalog'
 import { requireAdmin } from './auth'
 import { ORDER_STATUSES, PAYMENT_STATUSES } from '@/lib/types'
 import { cmiConfigured } from '@/lib/payments/cmi'
+import { cancelAtSendit, refreshSendit, sendToSendit, senditLabelsUrl } from '@/lib/sendit'
 
-export type ActionResult = { ok: true; message?: string } | { ok: false; error: string }
+// warning: done, but something next to it went wrong (e.g. Sendit refused the parcel).
+export type ActionResult = { ok: true; message?: string; warning?: string } | { ok: false; error: string }
 
 const fail = (error: string): ActionResult => ({ ok: false, error })
 
@@ -36,8 +38,48 @@ export async function setOrderStatus(orderId: string, status: string, note = '')
   if (err) return fail(err)
   // Cancelling or restoring an order changes stock shown on the shop.
   updateTag(STORE_TAG)
+  // Confirmed: the parcel goes to Sendit. Cancelled: it is withdrawn.
+  let message: string | undefined
+  let warning: string | undefined
+  if (status === 'confirmed') {
+    const sent = await sendToSendit(orderId, 'confirmed')
+    if (sent.ok === true) message = `Envoyée à Sendit : colis ${sent.code}.`
+    if (sent.ok === false) warning = `Confirmée, mais l’envoi à Sendit a échoué : ${sent.error}`
+  }
+  if (status === 'cancelled') {
+    const res = await cancelAtSendit(orderId)
+    if (!res.ok) warning = res.message
+  }
   refresh()
-  return { ok: true }
+  return { ok: true, message, warning }
+}
+
+// ---------------------------------------------------------------- Sendit
+
+export async function sendOrderToSendit(orderId: string): Promise<ActionResult> {
+  await requireAdmin()
+  const res = await sendToSendit(orderId, 'manual')
+  refresh()
+  if (res.ok === false) return fail(res.error)
+  return { ok: true, message: res.ok ? `Envoyée à Sendit : colis ${res.code}.` : 'Envoi déjà en cours.' }
+}
+
+export async function refreshSenditStatuses(orderIds?: string[]): Promise<ActionResult> {
+  await requireAdmin()
+  const changed = await refreshSendit(orderIds)
+  refresh()
+  return { ok: true, message: changed ? `${changed} statut${changed > 1 ? 's' : ''} mis à jour.` : 'Rien de nouveau chez Sendit.' }
+}
+
+export async function getSenditLabels(codes: string[]): Promise<ActionResult & { url?: string }> {
+  await requireAdmin()
+  const clean = codes.filter((c) => /^[A-Z0-9-]{4,30}$/i.test(c)).slice(0, 100)
+  if (!clean.length) return fail('Aucun colis à imprimer.')
+  try {
+    return { ok: true, url: await senditLabelsUrl(clean) }
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : 'Étiquettes indisponibles.')
+  }
 }
 
 export async function setPaymentStatus(orderId: string, status: string): Promise<ActionResult> {
@@ -471,6 +513,11 @@ const settingsSchema = z.object({
   meta_pixel_id: z.string().trim().regex(/^(\d{5,20})?$/),
   tiktok_pixel_id: z.string().trim().regex(/^([A-Za-z0-9]{5,40})?$/),
   coming_soon: z.boolean(),
+  sendit_mode: z.enum(['off', 'confirmed', 'placed']),
+  sendit_pickup_district_id: z
+    .union([z.literal(''), z.coerce.number().int().positive()])
+    .transform((v) => (v === '' ? null : v))
+    .optional(),
   ozon_pickup_city: z.string().trim().min(2).max(80),
   ozon_allow_open: z.boolean(),
   ozon_allow_try: z.boolean(),

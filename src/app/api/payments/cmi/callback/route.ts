@@ -1,4 +1,5 @@
 import { cmiConfigured, verifyCmiHash } from '@/lib/payments/cmi'
+import { sendToSendit } from '@/lib/sendit'
 import { createServiceClient, isServiceConfigured } from '@/lib/supabase/service'
 
 // Server-to-server notification from CMI. The answer tells CMI what to do:
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
       data: { trans_id: params.TransId ?? null, code: params.ProcReturnCode ?? null, response: params.Response ?? null },
     })
   }
+  // Paid by card: goes to Sendit now if the settings say "as soon as it is placed".
+  if (approved) await sendToSendit(order.id, 'placed')
   return text(approved ? 'ACTION=POSTAUTH' : 'APPROVED')
 }
 

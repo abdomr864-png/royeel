@@ -70,3 +70,33 @@ export const SOURCE_LABEL: Record<OrderSource | 'unknown', string> = {
   other: 'Autre',
   unknown: 'Non précisé',
 }
+
+// Parcel statuses at Sendit (its own wording), plus ours while sending.
+export const SENDIT_STATUS_LABEL: Record<string, string> = {
+  SENDING: 'Envoi en cours…',
+  ERROR: 'Envoi échoué',
+  DELETED: 'Supprimé chez Sendit',
+  PENDING: 'En attente de ramassage',
+  TO_PREPARE: 'À préparer',
+  NEW_DESTINATION: 'À changer',
+  TO_PICKUP: 'Ramassage en cours',
+  TOPICKUP: 'Ramassage en cours',
+  PICKEDUP: 'Ramassé',
+  WAREHOUSE: 'Entrepôt',
+  TRANSIT: 'En transit',
+  DISTRIBUTED: 'Distribué',
+  UNREACHABLE: 'Injoignable',
+  POSTPONED: 'Reporté',
+  SCHEDULED: 'Programmé',
+  DELIVERING: 'En cours de livraison',
+  CANCELED: 'Annulé',
+  REJECTED: 'Refusé',
+  DELIVERED: 'Livré',
+}
+
+export function senditStatusStyle(status: string | null) {
+  if (status === 'DELIVERED') return 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+  if (status === 'ERROR' || status === 'REJECTED' || status === 'CANCELED' || status === 'UNREACHABLE') return 'bg-rose-50 text-rose-800 ring-rose-200'
+  if (status === 'PENDING' || status === 'SENDING' || status === 'TO_PREPARE') return 'bg-amber-50 text-amber-900 ring-amber-200'
+  return 'bg-sky-50 text-sky-900 ring-sky-200'
+}

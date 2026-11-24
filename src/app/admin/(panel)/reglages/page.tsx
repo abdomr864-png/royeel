@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/admin/ui'
 import { requireAdmin } from '@/lib/admin/auth'
 import { channelsConfigured } from '@/lib/notify'
 import { cmiConfigured } from '@/lib/payments/cmi'
+import { senditConfigured, senditPickupCities } from '@/lib/sendit'
 
 export const metadata = { title: 'Réglages' }
 
@@ -22,12 +23,15 @@ export default async function SettingsPage() {
     sms: channelsConfigured.sms,
     metaCapi: Boolean(process.env.META_CAPI_TOKEN),
     tiktokEvents: Boolean(process.env.TIKTOK_EVENTS_TOKEN),
+    sendit: senditConfigured,
   }
+  // Sendit's pickup cities, read live (null when Sendit cannot be reached).
+  const pickupCities = senditConfigured ? await senditPickupCities().catch(() => null) : null
 
   return (
     <>
       <PageHeader title="Réglages" subtitle="Paiements, notifications, publicité et liens. Chaque changement s’applique tout de suite à la boutique." />
-      <SettingsForm settings={settings} integrations={integrations} />
+      <SettingsForm settings={settings} integrations={integrations} pickupCities={pickupCities} />
     </>
   )
 }

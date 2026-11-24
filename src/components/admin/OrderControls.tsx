@@ -1,8 +1,17 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { logWhatsAppContact, saveDeliveryOptions, saveOrderNote, setOrderStatus, setPaymentStatus } from '@/lib/admin/actions'
-import { PAYMENT_STATUS_LABEL, STATUS_LABEL, STATUS_STYLE } from '@/lib/admin/labels'
+import {
+  getSenditLabels,
+  logWhatsAppContact,
+  refreshSenditStatuses,
+  saveDeliveryOptions,
+  saveOrderNote,
+  sendOrderToSendit,
+  setOrderStatus,
+  setPaymentStatus,
+} from '@/lib/admin/actions'
+import { PAYMENT_STATUS_LABEL, SENDIT_STATUS_LABEL, senditStatusStyle, STATUS_LABEL, STATUS_STYLE } from '@/lib/admin/labels'
 import { ORDER_STATUSES, PAYMENT_STATUSES, type OrderStatus, type PaymentStatus } from '@/lib/types'
 import { btn, input } from './ui'
 
@@ -22,6 +31,7 @@ export function OrderStatusSelect({ orderId, status, compact }: { orderId: strin
           start(async () => {
             const res = await setOrderStatus(orderId, next)
             if (!res.ok) setError(res.error)
+            else if (res.warning) setError(res.warning)
           })
         }}
         className={`cursor-pointer rounded-full border-0 py-1 pe-7 ps-3 text-xs font-medium ring-1 ring-inset ${STATUS_STYLE[status]} ${pending ? 'opacity-50' : ''} ${compact ? '' : 'text-sm'}`}
@@ -48,6 +58,7 @@ export function StatusButtons({ orderId, status }: { orderId: string; status: Or
     start(async () => {
       const res = await setOrderStatus(orderId, s)
       if (!res.ok) setError(res.error)
+      else if (res.warning) setError(res.warning)
     })
   }
   return (
@@ -236,5 +247,108 @@ export function DeliveryForm({
         {msg ? <span className="text-sm text-mute">{msg}</span> : null}
       </div>
     </form>
+  )
+}
+
+// The order's parcel at Sendit: send it, follow it, print its label.
+export function SenditPanel({
+  orderId,
+  code,
+  status,
+  error,
+  configured,
+}: {
+  orderId: string
+  code: string | null
+  status: string | null
+  error: string | null
+  configured: boolean
+}) {
+  const [pending, start] = useTransition()
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string; url?: string }>) =>
+    start(async () => {
+      const res = await fn()
+      if (res.ok && res.url) window.open(res.url, '_blank', 'noopener')
+      setMsg(res.ok ? (res.message ? { ok: true, text: res.message } : null) : { ok: false, text: res.error ?? 'Erreur.' })
+    })
+
+  if (!configured) {
+    return <p className="text-sm text-mute">Sendit n’est pas connecté : ajoutez les clés API dans Netlify (voir Réglages).</p>
+  }
+  return (
+    <div className="grid gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        {status ? (
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${senditStatusStyle(status)}`}>
+            {SENDIT_STATUS_LABEL[status] ?? status}
+          </span>
+        ) : (
+          <span className="text-mute">Pas encore envoyée à Sendit.</span>
+        )}
+        {code ? <span className="font-mono text-xs text-ink">{code}</span> : null}
+      </div>
+      {status === 'ERROR' && error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-rose-900">{error}</p> : null}
+      <div className="flex flex-wrap gap-2">
+        {!code ? (
+          <button type="button" disabled={pending} onClick={() => run(() => sendOrderToSendit(orderId))} className={btn.primary}>
+            {status === 'ERROR' ? 'Réessayer l’envoi' : 'Envoyer à Sendit'}
+          </button>
+        ) : (
+          <>
+            <button type="button" disabled={pending} onClick={() => run(() => getSenditLabels([code]))} className={btn.secondary}>
+              Étiquette (PDF)
+            </button>
+            <button type="button" disabled={pending} onClick={() => run(() => refreshSenditStatuses([orderId]))} className={btn.secondary}>
+              Actualiser le suivi
+            </button>
+          </>
+        )}
+      </div>
+      {msg ? <p className={msg.ok ? 'text-mute' : 'text-rose-800'}>{msg.text}</p> : null}
+    </div>
+  )
+}
+
+// Orders page: follow every parcel and print the labels of those waiting for pickup.
+export function SenditBulk({ pendingCodes }: { pendingCodes: string[] }) {
+  const [pending, start] = useTransition()
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line/70 bg-white px-4 py-3 text-sm">
+      <span className="me-auto text-ink">
+        Sendit : {pendingCodes.length ? `${pendingCodes.length} colis à remettre au livreur` : 'aucun colis en attente de ramassage'}
+      </span>
+      {pendingCodes.length ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const res = await getSenditLabels(pendingCodes)
+              if (res.ok && res.url) window.open(res.url, '_blank', 'noopener')
+              setMsg(res.ok ? null : { ok: false, text: res.error })
+            })
+          }
+          className={btn.secondary}
+        >
+          Imprimer les étiquettes
+        </button>
+      ) : null}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await refreshSenditStatuses()
+            setMsg(res.ok ? { ok: true, text: res.message ?? '' } : { ok: false, text: res.error })
+          })
+        }
+        className={btn.secondary}
+      >
+        Actualiser le suivi
+      </button>
+      {msg ? <span className={`w-full ${msg.ok ? 'text-mute' : 'text-rose-800'}`}>{msg.text}</span> : null}
+    </div>
   )
 }

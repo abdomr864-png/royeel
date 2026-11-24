@@ -341,6 +341,22 @@ await test('the admin sets Sendit delivery options; the public never sees them',
   assert.equal('ozon_pickup_city' in pub.rows[0].s, false)
 })
 
+await test('Sendit: the admin picks the mode, the server records parcels and moves orders along', async () => {
+  const s = await as('authenticated', adminId, `update public.store_settings set sendit_mode = 'placed', sendit_pickup_district_id = 1 returning sendit_mode`)
+  assert.equal(s.rows[0].sendit_mode, 'placed')
+  await expectError(as('authenticated', adminId, `update public.store_settings set sendit_mode = 'always'`), 'check constraint')
+  await as('authenticated', adminId, `update public.store_settings set sendit_mode = 'confirmed'`)
+  await as('service_role', null, `update public.orders set sendit_code = 'DHTEST1', sendit_status = 'PENDING' where id = $1`, [firstOrder.id])
+  await expectError(
+    as('service_role', null, `update public.orders set sendit_code = 'DHTEST1' where id <> $1 and id = (select id from public.orders where id <> $1 limit 1)`, [firstOrder.id]),
+    'duplicate key',
+  )
+  await as('service_role', null, `select public.apply_order_status($1, 'delivered', 'Sendit : DELIVERED', null)`, [firstOrder.id])
+  const o = (await db.query(`select status from public.orders where id = $1`, [firstOrder.id])).rows[0]
+  assert.equal(o.status, 'delivered')
+  await expectError(as('anon', null, `select sendit_code from public.orders`), 'permission denied')
+})
+
 await test('the admin can edit the catalog and settings', async () => {
   const p = await as('authenticated', adminId, `update public.products set price_mad = 1490 returning price_mad`)
   assert.equal(p.rows[0].price_mad, 1490)

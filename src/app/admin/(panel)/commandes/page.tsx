@@ -1,9 +1,20 @@
 import Link from 'next/link'
-import { OrderStatusSelect } from '@/components/admin/OrderControls'
+import { after } from 'next/server'
+import { OrderStatusSelect, SenditBulk } from '@/components/admin/OrderControls'
 import { btn, Empty, input, PageHeader, StatusPill, WhatsAppPill } from '@/components/admin/ui'
 import { requireAdmin } from '@/lib/admin/auth'
-import { callCutoff, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL, whatsappBadge, type WhatsAppConfirmation } from '@/lib/admin/labels'
+import {
+  callCutoff,
+  PAYMENT_METHOD_LABEL,
+  PAYMENT_STATUS_LABEL,
+  SENDIT_STATUS_LABEL,
+  senditStatusStyle,
+  STATUS_LABEL,
+  whatsappBadge,
+  type WhatsAppConfirmation,
+} from '@/lib/admin/labels'
 import { PAGE_SIZE, ordersQuery, parseOrderFilters } from '@/lib/admin/orders-query'
+import { refreshSenditThrottled, senditConfigured } from '@/lib/sendit'
 import { displayPhone, formatDateTime, formatPrice, orderRef } from '@/lib/format'
 import { ORDER_STATUSES, type OrderStatus, type PaymentMethod, type PaymentStatus } from '@/lib/types'
 
@@ -25,6 +36,8 @@ type Row = {
   total_mad: number
   whatsapp_confirmation: WhatsAppConfirmation
   whatsapp_sent_at: string | null
+  sendit_code: string | null
+  sendit_status: string | null
   order_items: { size_label: string; color_name: string; quantity: number }[]
 }
 
@@ -33,11 +46,14 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/com
   const filters = parseOrderFilters(await searchParams)
   const offset = (filters.page - 1) * PAGE_SIZE
 
-  const [{ data, count, error }, { count: toCall }, ...statusCounts] = await Promise.all([
+  // Keeps the parcels' statuses fresh, after this page is sent.
+  if (senditConfigured) after(() => refreshSenditThrottled().catch(() => undefined))
+
+  const [{ data, count, error }, { count: toCall }, { data: waiting }, ...statusCounts] = await Promise.all([
     ordersQuery(
       supabase,
       filters,
-      'id, order_number, created_at, full_name, phone, city, status, payment_method, payment_status, total_mad, whatsapp_confirmation, whatsapp_sent_at, order_items(size_label, color_name, quantity)',
+      'id, order_number, created_at, full_name, phone, city, status, payment_method, payment_status, total_mad, whatsapp_confirmation, whatsapp_sent_at, sendit_code, sendit_status, order_items(size_label, color_name, quantity)',
     ).range(offset, offset + PAGE_SIZE - 1),
     // New orders whose WhatsApp message got no answer within a day.
     supabase
@@ -46,6 +62,8 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/com
       .eq('status', 'new')
       .eq('whatsapp_confirmation', 'sent')
       .lt('whatsapp_sent_at', callCutoff()),
+    // Parcels created at Sendit, waiting for the courier.
+    supabase.from('orders').select('sendit_code').in('sendit_status', ['PENDING', 'TO_PREPARE']).not('sendit_code', 'is', null).limit(100),
     ...ORDER_STATUSES.map((s) => supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', s)),
   ])
   if (error) throw new Error(error.message)
@@ -73,10 +91,10 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/com
             <a
               href={`/admin/export/sendit`}
               download
-              title="Les commandes confirmées, au format du fichier d’import Sendit"
-              className={btn.primary}
+              title="Secours si l’envoi automatique est coupé : les commandes confirmées, au format du fichier d’import Sendit"
+              className={senditConfigured ? btn.secondary : btn.primary}
             >
-              Fichier Sendit ({byStatus.get('confirmed') ?? 0})
+              Fichier Excel Sendit ({byStatus.get('confirmed') ?? 0})
             </a>
             <a href={`/admin/export/commandes${qs({})}`} className={btn.secondary}>
               Exporter (Excel)
@@ -90,6 +108,8 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/com
           {toCall === 1 ? '1 commande attend' : `${toCall} commandes attendent`} un appel : pas de réponse au message WhatsApp depuis plus de 24 h. Elles sont marquées « À appeler » ci-dessous.
         </p>
       ) : null}
+
+      {senditConfigured ? <SenditBulk pendingCodes={(waiting ?? []).map((w) => w.sendit_code as string)} /> : null}
 
       <nav aria-label="Statut" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
         <Tab href={`/admin/commandes${qs({ statut: null })}`} active={!filters.status} label="Toutes" count={allCount} />
@@ -137,7 +157,10 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/com
                       <WhatsAppPill badge={whatsappBadge(o)} />
                     </span>
                   </Link>
-                  <StatusPill status={o.status} />
+                  <span className="flex flex-col items-end gap-1">
+                    <StatusPill status={o.status} />
+                    <SenditBadge status={o.sendit_status} />
+                  </span>
                 </div>
                 <p className="mt-2 text-sm text-ink">
                   {sizes(o)} · <span className="tabular-nums">{formatPrice(o.total_mad, 'fr')}</span> · {PAYMENT_METHOD_LABEL[o.payment_method]}
@@ -192,6 +215,9 @@ export default async function OrdersPage({ searchParams }: PageProps<'/admin/com
                     </td>
                     <td className="px-4 py-3">
                       <OrderStatusSelect orderId={o.id} status={o.status} compact />
+                      <span className="mt-1 block">
+                        <SenditBadge status={o.sendit_status} />
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -237,5 +263,14 @@ function Tab({ href, active, label, count }: { href: string; active: boolean; la
       {label}
       <span className={`tabular-nums ${active ? 'text-ivory/70' : 'text-mute'}`}>{count}</span>
     </Link>
+  )
+}
+
+function SenditBadge({ status }: { status: string | null }) {
+  if (!status) return null
+  return (
+    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${senditStatusStyle(status)}`}>
+      Sendit · {SENDIT_STATUS_LABEL[status] ?? status}
+    </span>
   )
 }

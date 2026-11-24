@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { DeliveryForm, NoteForm, PaymentStatusSelect, StatusButtons, WhatsAppButtons, type WhatsAppTemplate } from '@/components/admin/OrderControls'
+import { DeliveryForm, NoteForm, SenditPanel, PaymentStatusSelect, StatusButtons, WhatsAppButtons, type WhatsAppTemplate } from '@/components/admin/OrderControls'
 import { Card, PageHeader, StatusPill, WhatsAppPill } from '@/components/admin/ui'
 import { requireAdmin } from '@/lib/admin/auth'
+import { refreshSendit, senditConfigured } from '@/lib/sendit'
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, SOURCE_LABEL, STATUS_LABEL, whatsappBadge, type WhatsAppConfirmation } from '@/lib/admin/labels'
 import { displayPhone, formatDateTime, formatPrice, orderRef, whatsappLink } from '@/lib/format'
 import type { Locale } from '@/lib/i18n/config'
@@ -37,6 +38,9 @@ type Order = {
   allow_try: boolean | null
   is_exchange: boolean
   delivery_note: string
+  sendit_code: string | null
+  sendit_status: string | null
+  sendit_error: string | null
   customer_id: string | null
   whatsapp_confirmation: WhatsAppConfirmation
   whatsapp_sent_at: string | null
@@ -48,6 +52,9 @@ export default async function OrderPage({ params }: PageProps<'/admin/commandes/
   const { supabase } = await requireAdmin()
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
+
+  // Fresh parcel status from Sendit (skips parcels already delivered or sent back).
+  await refreshSendit([id]).catch(() => 0)
 
   const [{ data }, { data: delivery }] = await Promise.all([
     supabase.from('orders').select('*, order_items(*), order_events(*)').eq('id', id).single(),
@@ -160,7 +167,11 @@ export default async function OrderPage({ params }: PageProps<'/admin/commandes/
             </div>
           </Card>
 
-          <Card title="Livraison Sendit">
+          <Card title="Colis Sendit">
+            <SenditPanel orderId={o.id} code={o.sendit_code} status={o.sendit_status} error={o.sendit_error} configured={senditConfigured} />
+          </Card>
+
+          <Card title="Options de livraison">
             <DeliveryForm
               orderId={o.id}
               allowOpen={o.allow_open}

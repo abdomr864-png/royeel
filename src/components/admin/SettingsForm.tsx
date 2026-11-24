@@ -4,11 +4,19 @@ import { useState, useTransition, type ReactNode } from 'react'
 import { saveSettings } from '@/lib/admin/actions'
 import { btn, Card, input, Label } from './ui'
 
-export type Integrations = { card: boolean; email: boolean; whatsapp: boolean; sms: boolean; metaCapi: boolean; tiktokEvents: boolean }
+export type Integrations = { card: boolean; email: boolean; whatsapp: boolean; sms: boolean; metaCapi: boolean; tiktokEvents: boolean; sendit: boolean }
 
 type Settings = Record<string, string | number | boolean>
 
-export function SettingsForm({ settings, integrations }: { settings: Settings; integrations: Integrations }) {
+export function SettingsForm({
+  settings,
+  integrations,
+  pickupCities,
+}: {
+  settings: Settings
+  integrations: Integrations
+  pickupCities: { id: number; name: string }[] | null
+}) {
   const [pending, start] = useTransition()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const s = settings
@@ -51,14 +59,61 @@ export function SettingsForm({ settings, integrations }: { settings: Settings; i
         </div>
       </Card>
 
-      <Card title="Livraison Sendit">
+      <Card title="Livraison Sendit : envoi automatique">
+        <div className="grid gap-4">
+          <p className="flex items-center gap-2 text-sm text-ink">
+            <Dot ok={integrations.sendit} />
+            {integrations.sendit
+              ? 'Connecté à votre compte Sendit.'
+              : 'Pas connecté : ajoutez SENDIT_PUBLIC_KEY et SENDIT_SECRET_KEY dans Netlify (variables d’environnement).'}
+          </p>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-xs text-mute">Quand créer le colis chez Sendit ?</legend>
+            {(
+              [
+                ['confirmed', 'À la confirmation (recommandé)', 'Quand la cliente répond « Oui » sur WhatsApp, ou quand vous cliquez « Confirmée ». Pas de colis pour les fausses commandes.'],
+                ['placed', 'Dès la commande', 'Chaque commande part chez Sendit tout de suite, sans vérification. Les retours des fausses commandes vous sont facturés par Sendit.'],
+                ['off', 'Jamais automatiquement', 'Vous envoyez chaque commande avec le bouton « Envoyer à Sendit ».'],
+              ] as const
+            ).map(([value, title, text]) => (
+              <label key={value} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line/70 px-4 py-3 hover:border-burgundy/40">
+                <input type="radio" name="sendit_mode" value={value} defaultChecked={(s.sendit_mode ?? 'confirmed') === value} className="mt-1 size-4 accent-burgundy" />
+                <span className="text-sm">
+                  <span className="font-medium text-ink">{title}</span>
+                  <span className="block text-mute">{text}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <label className="max-w-sm">
+            <Label hint="Où le livreur Sendit vient chercher vos colis.">Ville de ramassage Sendit</Label>
+            {pickupCities ? (
+              <select name="sendit_pickup_district_id" defaultValue={String(s.sendit_pickup_district_id ?? '')} className={input}>
+                <option value="">— Choisir —</option>
+                {pickupCities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <>
+                <input type="hidden" name="sendit_pickup_district_id" value={String(s.sendit_pickup_district_id ?? '')} />
+                <span className="mt-1 block text-sm text-mute">Liste indisponible tant que Sendit n’est pas connecté.</span>
+              </>
+            )}
+          </label>
+        </div>
+      </Card>
+
+      <Card title="Options des colis">
         <div className="grid gap-3 xl:grid-cols-3">
           <Text
             name="ozon_pickup_city"
-            label="Ville de ramassage"
+            label="Ville de ramassage (fichier Excel)"
             value={s.ozon_pickup_city ?? 'Casablanca'}
             placeholder="ex. Casablanca"
-            hint="Où Sendit vient chercher les colis."
+            hint="Utilisée seulement dans le fichier Excel de secours."
           />
           <Toggle
             name="ozon_allow_open"
@@ -74,7 +129,7 @@ export function SettingsForm({ settings, integrations }: { settings: Settings; i
           />
         </div>
         <p className="mt-3 text-sm text-mute">
-          Ces réglages remplissent le fichier « Fichier Sendit » de la page Commandes. Les clientes ne les voient pas.
+          Valables pour l’envoi automatique et pour le fichier Excel de secours (page Commandes). Les clientes ne les voient pas.
         </p>
       </Card>
 

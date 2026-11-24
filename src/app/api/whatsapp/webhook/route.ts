@@ -4,6 +4,7 @@ import { STORE_TAG } from '@/lib/catalog'
 import { displayPhone, normalizeMoroccanPhone, orderRef } from '@/lib/format'
 import { dictionaryFor } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/config'
+import { cancelAtSendit, sendToSendit } from '@/lib/sendit'
 import { createServiceClient, isServiceConfigured } from '@/lib/supabase/service'
 import { sendText, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN, type Answer } from '@/lib/whatsapp'
 
@@ -90,6 +91,10 @@ async function handle(message: Message) {
   const result = answer && orderId
     ? ((await supabase.rpc('whatsapp_answer', { p_order_id: orderId, p_phone: phone, p_answer: answer })).data as string | null)
     : null
+
+  // The parcel goes to Sendit on "Oui", and is withdrawn on "Non".
+  if (result === 'confirmed' && orderId) await sendToSendit(orderId, 'confirmed')
+  if (result === 'declined' && orderId) await cancelAtSendit(orderId)
 
   if (result === 'confirmed' && order) {
     await sendText(phone, t.confirmed(order.full_name.split(' ')[0], orderRef(order.order_number)) + contact)
