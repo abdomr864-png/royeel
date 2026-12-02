@@ -7,6 +7,7 @@ import type { Locale } from '@/lib/i18n/config'
 import { whatsappLink } from '@/lib/format'
 import type { PublicSettings } from '@/lib/types'
 import { InstagramIcon, PerkIcon } from './icons'
+import { Eyebrow } from './Showcase'
 
 // Strip of sliding messages at the very top of the shop. The list is laid
 // out twice so the loop has no seam.
@@ -35,7 +36,7 @@ export function Marquee({ t }: { t: Dictionary }) {
 }
 
 // Row of promises under the home banner: an icon beside two short lines each.
-export function Perks({ t, whatsapp }: { t: Dictionary; whatsapp: boolean }) {
+export function Perks({ t, whatsapp, bankTransfer }: { t: Dictionary; whatsapp: boolean; bankTransfer: boolean }) {
   const keys = whatsapp ? (['cod', 'delivery', 'exchange', 'made', 'advice'] as const) : (['cod', 'delivery', 'exchange', 'made'] as const)
   return (
     <section className="border-y border-line bg-ivory-light px-4 py-6 md:px-8 md:py-7">
@@ -45,6 +46,9 @@ export function Perks({ t, whatsapp }: { t: Dictionary; whatsapp: boolean }) {
             <PerkIcon name={key} className="size-9 shrink-0 text-burgundy transition-transform duration-300 ease-luxe group-hover:scale-110" />
             <div className="min-w-0">
               <p className="text-[0.8125rem] font-semibold leading-tight text-ink">{t.perks[key].title}</p>
+              <p className="mt-0.5 text-[0.6875rem] leading-snug text-mute rtl:text-xs">
+                {key === 'cod' && bankTransfer ? t.perks.cod.withTransfer : t.perks[key].text}
+              </p>
             </div>
           </li>
         ))}
@@ -61,7 +65,8 @@ export function Story({ t, href }: { t: Dictionary; href: string }) {
     <section id="histoire" className="scroll-mt-24 bg-ivory-light px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-[1200px]">
         <header className="text-center">
-          <h2 className="font-display text-[1.875rem] leading-[1.1] text-ink md:text-[3.5rem] rtl:leading-[1.4]">
+          <Eyebrow center>{s.eyebrow}</Eyebrow>
+          <h2 className="mt-4 font-display text-[1.875rem] leading-[1.1] text-ink md:text-[3.5rem] rtl:leading-[1.4]">
             {s.title[0]} <em className="text-gold rtl:not-italic">{s.title[1]}</em>
           </h2>
         </header>
@@ -75,15 +80,31 @@ export function Story({ t, href }: { t: Dictionary; href: string }) {
             </span>
           </div>
           <div>
-            <h3 className="font-display text-[1.5rem] font-medium leading-[1.15] text-ink md:text-[2.625rem] rtl:leading-[1.4]">
+            <p className="eyebrow text-burgundy">— {s.chapter}</p>
+            <h3 className="mt-4 font-display text-[1.5rem] font-medium leading-[1.15] text-ink md:text-[2.625rem] rtl:leading-[1.4]">
               {s.heading[0]} <em className="text-gold rtl:not-italic">{s.heading[1]}</em>
             </h3>
             <span className="mt-5 block h-0.5 w-10 rounded-full bg-burgundy" />
             <div className="mt-5 space-y-4 text-[0.9375rem] leading-[1.75] text-mute">
-              <p>{s.body[0]}</p>
+              {s.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
             </div>
           </div>
         </div>
+
+        <ul className="mt-12 grid rounded-[20px] bg-burgundy-deep px-5 py-6 text-center text-ivory md:mt-20 md:grid-cols-3 md:px-10 md:py-12">
+          {s.stats.map((stat) => (
+            <li key={stat.label} className="border-b border-ivory/10 px-4 py-6 last:border-b-0 md:border-b-0 md:border-e md:py-4 md:last:border-e-0">
+              <p dir="ltr" className="font-display text-[2.5rem] font-medium leading-none md:text-[4.5rem]">
+                {stat.number}
+                <em className="text-gold-light">{stat.unit}</em>
+              </p>
+              <p className="mt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ivory/70 rtl:text-sm rtl:tracking-normal">{stat.label}</p>
+              <p className="mt-1.5 text-[0.8125rem] text-ivory/45">{stat.sub}</p>
+            </li>
+          ))}
+        </ul>
 
         <p className="mt-10 text-center md:mt-14">
           <Link
@@ -120,12 +141,14 @@ export function Instagram({ t, url }: { t: Dictionary; url: string }) {
   return (
     <section className="bg-ivory px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-[1200px] text-center">
-        <h2 className="font-display text-[1.875rem] font-medium leading-[1.1] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
+        <Eyebrow center>{s.eyebrow}</Eyebrow>
+        <h2 className="mt-4 font-display text-[1.875rem] font-medium leading-[1.1] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
           {s.title}{' '}
           <a {...link} dir="ltr" className="italic text-gold decoration-1 underline-offset-8 hover:underline">
             {handle}
           </a>
         </h2>
+        <p className="mx-auto mt-3 max-w-[480px] text-[0.9375rem] leading-relaxed text-mute">{s.sub}</p>
 
         <ul className="mt-10 grid grid-cols-2 gap-2.5 md:mt-12 md:grid-cols-4 md:gap-4">
           {INSTAGRAM_PHOTOS.map((src, i) => (
@@ -207,6 +230,7 @@ export async function Footer({ t, locale, settings }: { t: Dictionary; locale: L
     <footer className="bg-burgundy px-5 pb-28 pt-20 text-ivory md:px-10 md:pb-12">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center text-center">
         <Logo className="w-40 md:w-48" sizes="192px" />
+        <p className="mt-6 max-w-xs text-sm text-ivory/55">{t.footer.about}</p>
 
         <nav className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-ivory/75">
           <Link href={`/${locale}/conditions`} className="hover:text-ivory">

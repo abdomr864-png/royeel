@@ -9,6 +9,18 @@ import { colorsOf, detailImages, isSoldOut, orderedImages, productPath } from '@
 import { mediaUrl } from '@/lib/supabase/env'
 import type { Product, ShowcasePiece } from '@/lib/types'
 
+// "— DESCRIPTION DÉTAILLÉE": a short line then small caps, above titles
+// (a line on both sides when centred).
+export function Eyebrow({ children, center }: { children: string; center?: boolean }) {
+  return (
+    <p className={`flex items-center gap-3 text-burgundy ${center ? 'justify-center' : ''}`}>
+      <span className="h-px w-7 bg-burgundy" />
+      <span className="eyebrow">{children}</span>
+      {center ? <span className="h-px w-7 bg-burgundy" /> : null}
+    </p>
+  )
+}
+
 // The last word of a title, in gold italics.
 export function Accent({ text }: { text: string }) {
   const i = text.lastIndexOf(' ')
@@ -33,6 +45,7 @@ export function SectionHeading({ children }: { children: string }) {
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
 
 const card = 'relative flex h-full flex-col overflow-hidden rounded-[18px] border border-line bg-white'
+const cardKind = 'text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-gold rtl:text-xs rtl:tracking-normal'
 const cardName = 'mt-1 font-display text-[1.25rem] font-semibold leading-tight text-ink md:text-[1.375rem]'
 
 // White card of the catalogue: photo, collection, name, colours, then the
@@ -77,6 +90,7 @@ export function ProductCard({ product, locale, t }: { product: Product; locale: 
         )}
       </div>
       <div className="flex flex-1 flex-col p-3.5 md:p-[18px]">
+        <p className={cardKind}>{`${t.product.collection} · ${t.product.categoryName}`}</p>
         <h3 className={cardName}>
           <Accent text={name} />
         </h3>
@@ -123,6 +137,7 @@ export function ShowcaseCard({ piece, locale, t }: { piece: ShowcasePiece; local
         <SoldOutVeil t={t} />
       </div>
       <div className="flex flex-1 flex-col p-3.5 md:p-[18px]">
+        <p className={cardKind}>{`${t.product.collection} · ${t.product.categoryName}`}</p>
         <h3 className={cardName}>
           <Accent text={name} />
         </h3>
@@ -153,6 +168,7 @@ export function DetailsGrid({ product, locale, t }: { product: Product; locale: 
                 />
               </div>
               {pick(img, 'title', locale) ? <p className="mt-3 text-[1.0625rem] text-ink">{pick(img, 'title', locale)}</p> : null}
+              {pick(img, 'caption', locale) ? <p className="mt-1 text-sm leading-relaxed text-mute">{pick(img, 'caption', locale)}</p> : null}
             </Link>
           </li>
         ))}

@@ -18,7 +18,7 @@ const MAX_CARDS = 4
 // on the other, with a row of cards under them. The cards switch the piece
 // shown, or its photo when the shop has a single piece.
 export function HomeHero() {
-  const { locale, products } = useStore()
+  const { locale, products, settings } = useStore()
   const t = dictionaryFor(locale)
   const [index, setIndex] = useState(0)
   const [photo, setPhoto] = useState(0)
@@ -31,6 +31,7 @@ export function HomeHero() {
   const images = orderedImages(product)
   const image = images[single ? photo : 0] ?? images[0]
   const name = pick(product, 'name', locale)
+  const subtitle = pick(product, 'subtitle', locale)
   const href = productPath(locale, product)
   const cards = single
     ? images.slice(0, MAX_CARDS).map((img, i) => ({
@@ -50,20 +51,61 @@ export function HomeHero() {
         price: isSoldOut(p) ? t.product.outOfStock : formatPrice(p.price_mad, locale),
       }))
 
+  const stat = 'font-display text-[1.375rem] md:text-[1.625rem] font-semibold leading-none text-ink'
+  const statLabel = 'mt-1.5 text-[0.6875rem] uppercase tracking-[0.09em] text-mute rtl:text-xs rtl:tracking-normal'
+
   return (
     <section className="overflow-hidden bg-ivory-light">
       <div className="mx-auto grid max-w-[1440px] gap-6 px-4 pt-6 md:grid-cols-2 md:gap-10 md:px-12 md:pt-0">
         <div className="flex flex-col justify-center md:py-14">
-          <h1 className="font-display text-[2rem] font-semibold leading-[1.1] text-ink md:text-[3.25rem] rtl:leading-[1.3]">{name}</h1>
-          <p className="mt-2 font-display text-[1.375rem] text-burgundy md:text-[1.625rem]">{formatPrice(product.price_mad, locale)}</p>
-          <div className="mt-6 md:mt-8">
-            <Link href={href} prefetch className={`${primaryButton} h-12 rounded-full px-7 uppercase tracking-[0.1em] md:h-[3.25rem] md:px-8 rtl:tracking-normal`}>
+          <p className="eyebrow text-burgundy">{`${t.home.heroEyebrow} · ${t.product.categoryName}`}</p>
+          <h1 className="mt-3 font-display text-[2rem] md:mt-5 font-semibold leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
+            <span className="block">
+              Royeel <span className="font-normal text-gold">·</span> {name}
+            </span>
+            {subtitle ? <span className="mt-1 block text-[0.7em] font-light text-mute">{subtitle}</span> : null}
+          </h1>
+          <p className="mt-4 line-clamp-3 max-w-[480px] text-[0.9375rem] leading-relaxed text-mute md:mt-5 md:text-base">{pick(product, 'description', locale)}</p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-8">
+            <Link href={href} prefetch className={`${primaryButton} h-12 rounded-full px-6 uppercase md:h-[3.25rem] md:px-8 tracking-[0.1em] rtl:tracking-normal`}>
               {t.home.heroCta}
             </Link>
+            <a href="#histoire" className="group inline-flex items-center gap-2 text-[0.9375rem] font-medium text-ink">
+              <span className="underline decoration-gold underline-offset-4">{t.home.heroMore}</span>
+              <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">
+                →
+              </span>
+            </a>
           </div>
+
+          <dl className="mt-7 flex flex-wrap gap-x-7 gap-y-4 border-t border-line pt-5 md:mt-10 md:gap-x-9 md:gap-y-5 md:pt-6">
+            <div>
+              <dd className={stat}>{formatPrice(product.price_mad, locale)}</dd>
+              <dt className="mt-2 inline-block rounded-full bg-burgundy px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ivory rtl:text-xs rtl:tracking-normal">
+                {t.home.heroEyebrow}
+              </dt>
+            </div>
+            <div>
+              <dd className={stat}>100%</dd>
+              <dt className={statLabel}>{t.perks.made.title}</dt>
+            </div>
+            {settings.shipping_fee_mad === 0 ? (
+              <div>
+                <dd className={stat}>{t.checkout.free}</dd>
+                <dt className={statLabel}>{t.checkout.shipping}</dt>
+              </div>
+            ) : null}
+          </dl>
         </div>
 
         <div className="relative flex items-center justify-center md:min-h-[600px] md:py-10">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute end-0 top-10 hidden select-none whitespace-nowrap font-display text-[clamp(3.75rem,8vw,6.875rem)] font-bold uppercase leading-[0.8] text-burgundy/[0.07] md:block"
+          >
+            {name}
+          </span>
           <span aria-hidden className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-burgundy/15 blur-3xl" />
           <Link
             href={href}
@@ -104,7 +146,10 @@ export function HomeHero() {
                 {card.path ? <Image src={mediaUrl(card.path)} alt="" fill sizes="64px" className="object-cover object-top" /> : null}
               </span>
               <span className="min-w-0">
-                <span className="line-clamp-2 block text-[0.8125rem] font-medium leading-snug text-ink">{card.name}</span>
+                <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-burgundy rtl:text-xs rtl:tracking-normal">
+                  {t.home.discover} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
+                </span>
+                <span className="mt-0.5 line-clamp-2 block text-[0.8125rem] font-medium leading-snug text-ink">{card.name}</span>
                 {card.price ? <span className="block text-[0.8125rem] font-semibold text-ink">{card.price}</span> : null}
               </span>
             </button>

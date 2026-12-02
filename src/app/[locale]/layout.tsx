@@ -10,7 +10,7 @@ import { getDictionary, getLocale } from '@/lib/i18n/get-dictionary'
 import { getStorefront } from '@/lib/catalog'
 import { CartDrawer } from '@/components/store/CartDrawer'
 import { ComingSoon } from '@/components/store/ComingSoon'
-import { WhatsAppButton } from '@/components/store/ContactBar'
+import { ContactBar, WhatsAppButton } from '@/components/store/ContactBar'
 import { Header } from '@/components/store/Header'
 import { MenuDrawer } from '@/components/store/MenuDrawer'
 import { MobileNav } from '@/components/store/MobileNav'
@@ -89,6 +89,7 @@ export default async function StoreLayout({ children }: LayoutProps<'/[locale]'>
           ) : null}
           {demo ? <p className="bg-ink px-4 py-1.5 text-center text-[11px] leading-snug text-ivory">{t.demoBanner}</p> : null}
           <Marquee t={t} />
+          <ContactBar locale={locale} number={settings.whatsapp_number} />
           <Header />
           {children}
           <Footer t={t} locale={locale} settings={settings} />
