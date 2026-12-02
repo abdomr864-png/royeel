@@ -14,6 +14,8 @@ const fr = {
     switchToLabel: 'Afficher le site en arabe',
     help: 'Aide',
     admin: 'Espace admin',
+    buy: 'Acheter',
+    links: { collection: 'Collection', story: 'Histoire', faq: 'FAQ', contact: 'Contact' },
   },
   marquee: [
     'Nouvelle collection N°1',

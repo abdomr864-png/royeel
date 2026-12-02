@@ -152,7 +152,7 @@ export function DetailsGrid({ product, locale, t }: { product: Product; locale: 
   const details = detailImages(product)
   if (details.length === 0) return null
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-16 md:px-[18px] md:py-24">
+    <section className="bg-white px-4 py-14 md:px-8 md:py-20">
       <SectionHeading>{t.home.details}</SectionHeading>
       <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-14 md:grid-cols-4 md:gap-x-5">
         {details.map((img) => (

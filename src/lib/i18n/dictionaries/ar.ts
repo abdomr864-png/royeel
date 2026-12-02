@@ -16,6 +16,8 @@ const ar: Dictionary = {
     switchToLabel: 'عرض الموقع بالفرنسية',
     help: 'مساعدة',
     admin: 'لوحة الإدارة',
+    buy: 'اطلبي الآن',
+    links: { collection: 'المجموعة', story: 'قصتنا', faq: 'الأسئلة', contact: 'تواصلي معنا' },
   },
   marquee: [
     'المجموعة الجديدة الأولى',

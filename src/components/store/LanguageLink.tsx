@@ -7,7 +7,7 @@ import { dictionaryFor } from '@/lib/i18n/dictionaries'
 // cookie. The page is only known on click (reading it while rendering would
 // stop pages from being built ahead of time), so without JavaScript the link
 // falls back to the other language's home page.
-export function LanguageLink({ locale, className }: { locale: Locale; className?: string }) {
+export function LanguageLink({ locale, className, children }: { locale: Locale; className?: string; children?: React.ReactNode }) {
   const t = dictionaryFor(locale)
   const other: Locale = locale === 'fr' ? 'ar' : 'fr'
   return (
@@ -24,7 +24,7 @@ export function LanguageLink({ locale, className }: { locale: Locale; className?
       }}
       className={className}
     >
-      {t.nav.switchTo}
+      {children ?? t.nav.switchTo}
     </a>
   )
 }

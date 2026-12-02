@@ -28,11 +28,12 @@ export default async function HomePage() {
       : 'w-[calc(50%-8px)] md:w-[calc(33.333%-13.34px)] lg:w-[calc(25%-15px)]'
 
   return (
-    <main>
+    <main data-boxed className="bg-ivory px-2.5 pb-2.5 pt-2.5 md:px-6 md:pb-6 md:pt-4">
+      <div className="mx-auto grid max-w-[1140px] gap-2.5 md:gap-4">
       <HomeHero />
       <Perks t={t} whatsapp={Boolean(settings.whatsapp_number)} bankTransfer={settings.payments.bank_transfer} />
 
-      <section id="collection" className="scroll-mt-24 bg-ivory px-4 py-16 md:px-8 md:py-24">
+      <section id="collection" className="scroll-mt-28 bg-ivory-light px-4 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-[1280px]">
           <header className="text-center">
             <Eyebrow center>{t.home.catalogEyebrow}</Eyebrow>
@@ -60,6 +61,7 @@ export default async function HomePage() {
       <Story t={t} href={productPath(locale, product)} />
       <Instagram t={t} url={settings.instagram_url} />
       <Faq t={t} locale={locale} />
+      </div>
     </main>
   )
 }

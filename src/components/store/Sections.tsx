@@ -39,7 +39,7 @@ export function Marquee({ t }: { t: Dictionary }) {
 export function Perks({ t, whatsapp, bankTransfer }: { t: Dictionary; whatsapp: boolean; bankTransfer: boolean }) {
   const keys = whatsapp ? (['cod', 'delivery', 'exchange', 'made', 'advice'] as const) : (['cod', 'delivery', 'exchange', 'made'] as const)
   return (
-    <section className="border-y border-line bg-ivory-light px-4 py-6 md:px-8 md:py-7">
+    <section className="bg-white px-4 py-6 md:px-8 md:py-8">
       <ul className={`mx-auto grid max-w-[1280px] grid-cols-2 gap-y-5 md:grid-cols-3 ${keys.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
         {keys.map((key) => (
           <li key={key} className="group flex items-center gap-3 px-2 md:px-4 lg:border-e lg:border-line lg:last:border-e-0">
@@ -62,7 +62,7 @@ export function Perks({ t, whatsapp, bankTransfer }: { t: Dictionary; whatsapp: 
 export function Story({ t, href }: { t: Dictionary; href: string }) {
   const s = t.home.story
   return (
-    <section id="histoire" className="scroll-mt-24 bg-ivory-light px-4 py-16 md:px-8 md:py-24">
+    <section id="histoire" className="scroll-mt-28 bg-ivory-light px-4 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-[1200px]">
         <header className="text-center">
           <Eyebrow center>{s.eyebrow}</Eyebrow>
@@ -139,7 +139,7 @@ export function Instagram({ t, url }: { t: Dictionary; url: string }) {
   const s = t.home.instagram
   const link = { href: url, target: '_blank', rel: 'noopener noreferrer' }
   return (
-    <section className="bg-ivory px-4 py-16 md:px-8 md:py-24">
+    <section className="bg-white px-4 py-14 md:px-8 md:py-20">
       <div className="mx-auto max-w-[1200px] text-center">
         <Eyebrow center>{s.eyebrow}</Eyebrow>
         <h2 className="mt-4 font-display text-[1.875rem] font-medium leading-[1.1] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
@@ -183,7 +183,7 @@ export function Instagram({ t, url }: { t: Dictionary; url: string }) {
 
 export function Faq({ t, locale }: { t: Dictionary; locale: Locale }) {
   return (
-    <section className="bg-ivory-light px-5 py-24 md:px-10 md:py-32">
+    <section id="faq" className="scroll-mt-28 bg-white px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[760px]">
         <h2 className="text-center font-display text-[clamp(2rem,5vw,3.25rem)] font-light text-burgundy">{t.faq.heading}</h2>
         <Flourish className="mx-auto mt-5 w-36 text-gold" />

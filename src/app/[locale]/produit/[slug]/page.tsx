@@ -51,10 +51,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/produit/
 // to this page prefetch it, which makes the navigation instant.
 export default function ProductPage({ params }: PageProps<'/[locale]/produit/[slug]'>) {
   return (
-    <main>
-      <Suspense fallback={<ProductSkeleton />}>
-        <ProductContent params={params} />
-      </Suspense>
+    <main data-boxed className="bg-ivory px-2.5 pb-2.5 pt-2.5 md:px-6 md:pb-6 md:pt-4">
+      <div className="mx-auto grid max-w-[1140px] gap-2.5 md:gap-4">
+        <Suspense fallback={<ProductSkeleton />}>
+          <ProductContent params={params} />
+        </Suspense>
+      </div>
     </main>
   )
 }
@@ -66,10 +68,10 @@ async function ProductContent({ params }: { params: Params }) {
   const t = await getDictionary()
   return (
     <>
-      <ProductView product={product} />
-      <div className="border-t border-line">
-        <DetailsGrid product={product} locale={locale} t={t} />
+      <div className="bg-white">
+        <ProductView product={product} />
       </div>
+      <DetailsGrid product={product} locale={locale} t={t} />
       <Faq t={t} locale={locale} />
     </>
   )
