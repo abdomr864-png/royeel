@@ -18,7 +18,7 @@ import { ORDER_SOURCES, PAYMENT_METHODS, type OrderSource, type PaymentMethod, t
 import { ChevronIcon, CloseIcon, CubeIcon, PerkIcon, UserIcon, WhatsAppIcon } from './icons'
 import { QuantityStepper } from './QuantityStepper'
 import { lockScroll, scrollToId } from './scroll'
-import { Accent, Eyebrow } from './Showcase'
+import { Accent } from './Showcase'
 import { MAX_PER_SIZE, maxQuantity, useStore } from './StoreContext'
 import { primaryButton, secondaryButton } from './ui'
 import { Lens, useLens, ZoomViewer } from './ZoomViewer'
@@ -202,8 +202,7 @@ export function ProductView({ product }: { product: Product }) {
           <Gallery key={colorId ?? 'all'} product={product} images={images} badge={soldOut ? null : t.product.new} />
 
           <div className="min-w-0">
-            <Eyebrow>{`${t.product.collection} · ${t.product.categoryName}`}</Eyebrow>
-            <h1 className="mt-3.5 font-display text-[2rem] font-medium leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
+            <h1 className="font-display text-[2rem] font-medium leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
               <Accent text={name} />
             </h1>
             {pick(product, 'subtitle', locale) ? <p className="mt-2 text-mute">{pick(product, 'subtitle', locale)}</p> : null}
@@ -238,7 +237,6 @@ export function ProductView({ product }: { product: Product }) {
                   </span>
                   <span>
                     <strong className="block font-semibold text-ink">{t.perks[key].title}</strong>
-                    {key === 'cod' && settings.payments.bank_transfer ? t.perks.cod.withTransfer : t.perks[key].text}
                   </span>
                 </li>
               ))}
@@ -713,8 +711,7 @@ function Description({ product }: { product: Product }) {
 
   return (
     <section id="description" className="mt-14 rounded-3xl bg-ivory px-5 py-10 md:mt-20 md:p-14">
-      <Eyebrow>{t.product.descriptionEyebrow}</Eyebrow>
-      <h2 className="mt-3.5 font-display text-[1.625rem] font-medium leading-[1.1] text-ink md:text-[2.5rem] rtl:leading-[1.4]">
+      <h2 className="font-display text-[1.625rem] font-medium leading-[1.1] text-ink md:text-[2.5rem] rtl:leading-[1.4]">
         {lead} <em className="text-gold rtl:not-italic">{accent}</em>
       </h2>
       <div className="mt-7 grid items-start gap-8 md:grid-cols-2 md:gap-14">

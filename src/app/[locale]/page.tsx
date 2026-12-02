@@ -4,7 +4,7 @@ import { productPath } from '@/lib/product'
 import { Logo } from '@/components/brand/Logo'
 import { HomeHero } from '@/components/store/HomeHero'
 import { Faq, Instagram, Perks, Story } from '@/components/store/Sections'
-import { DetailsGrid, Eyebrow, ProductCard, ShowcaseCard } from '@/components/store/Showcase'
+import { DetailsGrid, ProductCard, ShowcaseCard } from '@/components/store/Showcase'
 
 export default async function HomePage() {
   const locale = await getLocale()
@@ -30,16 +30,14 @@ export default async function HomePage() {
   return (
     <main>
       <HomeHero />
-      <Perks t={t} whatsapp={Boolean(settings.whatsapp_number)} bankTransfer={settings.payments.bank_transfer} />
+      <Perks t={t} whatsapp={Boolean(settings.whatsapp_number)} />
 
       <section id="collection" className="scroll-mt-24 bg-ivory px-4 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-[1280px]">
           <header className="text-center">
-            <Eyebrow center>{t.home.catalogEyebrow}</Eyebrow>
-            <h2 className="mt-4 font-display text-[1.875rem] font-medium leading-[1.05] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
+            <h2 className="font-display text-[1.875rem] font-medium leading-[1.05] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
               {t.home.catalogTitle[0]} <em className="text-gold rtl:not-italic">{t.home.catalogTitle[1]}</em>
             </h2>
-            <p className="mt-3 text-[0.9375rem] text-mute">{t.home.catalogSub}</p>
           </header>
           <ul className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-5 md:mt-12 md:gap-5">
             {products.map((p) => (
