@@ -77,7 +77,7 @@ async function Receipt({ locale, orderId }: { locale: Locale; orderId: Promise<s
       </div>
 
       <p className="eyebrow mt-10 text-burgundy">— {t.thanks.received}</p>
-      <h1 className="mt-4 font-display text-[2.5rem] font-medium leading-[1.1] text-ink md:text-[3.25rem] rtl:leading-[1.4]">
+      <h1 className="mt-4 font-display text-[2rem] font-medium leading-[1.1] text-ink md:text-[3.25rem] rtl:leading-[1.4]">
         {t.thanks.heading[0]} <em className="text-gold rtl:not-italic">{t.thanks.heading[1]}</em>
       </h1>
       <Flourish className="mx-auto mt-4 w-28 text-gold" />

@@ -15,10 +15,10 @@ export function LegalPage({
   return (
     <main className="bg-ivory-light">
       <article className="mx-auto max-w-2xl px-5 py-16">
-        <h1 className="font-display text-4xl text-burgundy md:text-5xl">{title}</h1>
+        <h1 className="font-display text-3xl text-burgundy md:text-5xl">{title}</h1>
         {sections.map((s) => (
           <section key={s.heading} className="mt-10">
-            <h2 className="font-display text-2xl text-ink">{s.heading}</h2>
+            <h2 className="font-display text-xl text-ink md:text-2xl">{s.heading}</h2>
             {s.body.map((p) => (
               <p key={p} className="mt-3 leading-relaxed text-mute">
                 {p}

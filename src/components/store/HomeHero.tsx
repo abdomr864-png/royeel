@@ -51,24 +51,24 @@ export function HomeHero() {
         price: isSoldOut(p) ? t.product.outOfStock : formatPrice(p.price_mad, locale),
       }))
 
-  const stat = 'font-display text-[1.625rem] font-semibold leading-none text-ink'
+  const stat = 'font-display text-[1.375rem] md:text-[1.625rem] font-semibold leading-none text-ink'
   const statLabel = 'mt-1.5 text-[0.6875rem] uppercase tracking-[0.09em] text-mute rtl:text-xs rtl:tracking-normal'
 
   return (
     <section className="overflow-hidden bg-ivory-light">
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 pt-10 md:grid-cols-2 md:gap-10 md:px-12 md:pt-0">
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 pt-6 md:grid-cols-2 md:gap-10 md:px-12 md:pt-0">
         <div className="flex flex-col justify-center md:py-14">
           <p className="eyebrow text-burgundy">{`${t.home.heroEyebrow} · ${t.product.categoryName}`}</p>
-          <h1 className="mt-5 font-display text-[2.5rem] font-semibold leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
+          <h1 className="mt-3 font-display text-[2rem] md:mt-5 font-semibold leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
             <span className="block">
               Royeel <span className="font-normal text-gold">·</span> {name}
             </span>
             {subtitle ? <span className="mt-1 block text-[0.7em] font-light text-mute">{subtitle}</span> : null}
           </h1>
-          <p className="mt-5 line-clamp-3 max-w-[480px] leading-relaxed text-mute">{pick(product, 'description', locale)}</p>
+          <p className="mt-4 line-clamp-3 max-w-[480px] text-[0.9375rem] leading-relaxed text-mute md:mt-5 md:text-base">{pick(product, 'description', locale)}</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href={href} prefetch className={`${primaryButton} h-[3.25rem] rounded-full px-8 uppercase tracking-[0.1em] rtl:tracking-normal`}>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 md:mt-8">
+            <Link href={href} prefetch className={`${primaryButton} h-12 rounded-full px-6 uppercase md:h-[3.25rem] md:px-8 tracking-[0.1em] rtl:tracking-normal`}>
               {t.home.heroCta}
             </Link>
             <a href="#histoire" className="group inline-flex items-center gap-2 text-[0.9375rem] font-medium text-ink">
@@ -79,7 +79,7 @@ export function HomeHero() {
             </a>
           </div>
 
-          <dl className="mt-10 flex flex-wrap gap-x-9 gap-y-5 border-t border-line pt-6">
+          <dl className="mt-7 flex flex-wrap gap-x-7 gap-y-4 border-t border-line pt-5 md:mt-10 md:gap-x-9 md:gap-y-5 md:pt-6">
             <div>
               <dd className={stat}>{formatPrice(product.price_mad, locale)}</dd>
               <dt className="mt-2 inline-block rounded-full bg-burgundy px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ivory rtl:text-xs rtl:tracking-normal">

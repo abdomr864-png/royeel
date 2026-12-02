@@ -35,7 +35,7 @@ export function Accent({ text }: { text: string }) {
 // "LES DÉTAILS" above the logo's flourish, as a section title.
 export function SectionHeading({ children }: { children: string }) {
   return (
-    <h2 className="flex flex-col items-center gap-2 text-center font-display text-[1.75rem] font-medium uppercase tracking-[0.06em] text-ink md:text-[2.125rem] rtl:tracking-normal">
+    <h2 className="flex flex-col items-center gap-2 text-center font-display text-[1.5rem] font-medium uppercase tracking-[0.06em] text-ink md:text-[2.125rem] rtl:tracking-normal">
       {children}
       <Flourish className="h-3 text-gold md:h-4" />
     </h2>

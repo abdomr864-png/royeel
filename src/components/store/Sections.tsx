@@ -66,7 +66,7 @@ export function Story({ t, href }: { t: Dictionary; href: string }) {
       <div className="mx-auto max-w-[1200px]">
         <header className="text-center">
           <Eyebrow center>{s.eyebrow}</Eyebrow>
-          <h2 className="mt-4 font-display text-[2.25rem] leading-[1.1] text-ink md:text-[3.5rem] rtl:leading-[1.4]">
+          <h2 className="mt-4 font-display text-[1.875rem] leading-[1.1] text-ink md:text-[3.5rem] rtl:leading-[1.4]">
             {s.title[0]} <em className="text-gold rtl:not-italic">{s.title[1]}</em>
           </h2>
         </header>
@@ -81,7 +81,7 @@ export function Story({ t, href }: { t: Dictionary; href: string }) {
           </div>
           <div>
             <p className="eyebrow text-burgundy">— {s.chapter}</p>
-            <h3 className="mt-4 font-display text-[1.875rem] font-medium leading-[1.15] text-ink md:text-[2.625rem] rtl:leading-[1.4]">
+            <h3 className="mt-4 font-display text-[1.5rem] font-medium leading-[1.15] text-ink md:text-[2.625rem] rtl:leading-[1.4]">
               {s.heading[0]} <em className="text-gold rtl:not-italic">{s.heading[1]}</em>
             </h3>
             <span className="mt-5 block h-0.5 w-10 rounded-full bg-burgundy" />
@@ -96,7 +96,7 @@ export function Story({ t, href }: { t: Dictionary; href: string }) {
         <ul className="mt-12 grid rounded-[20px] bg-burgundy-deep px-5 py-6 text-center text-ivory md:mt-20 md:grid-cols-3 md:px-10 md:py-12">
           {s.stats.map((stat) => (
             <li key={stat.label} className="border-b border-ivory/10 px-4 py-6 last:border-b-0 md:border-b-0 md:border-e md:py-4 md:last:border-e-0">
-              <p dir="ltr" className="font-display text-[3.25rem] font-medium leading-none md:text-[4.5rem]">
+              <p dir="ltr" className="font-display text-[2.5rem] font-medium leading-none md:text-[4.5rem]">
                 {stat.number}
                 <em className="text-gold-light">{stat.unit}</em>
               </p>
@@ -142,7 +142,7 @@ export function Instagram({ t, url }: { t: Dictionary; url: string }) {
     <section className="bg-ivory px-4 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-[1200px] text-center">
         <Eyebrow center>{s.eyebrow}</Eyebrow>
-        <h2 className="mt-4 font-display text-[2.25rem] font-medium leading-[1.1] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
+        <h2 className="mt-4 font-display text-[1.875rem] font-medium leading-[1.1] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
           {s.title}{' '}
           <a {...link} dir="ltr" className="italic text-gold decoration-1 underline-offset-8 hover:underline">
             {handle}
@@ -190,7 +190,7 @@ export function Faq({ t, locale }: { t: Dictionary; locale: Locale }) {
         <div className="mt-12 border-t border-line">
           {t.faq.items.map((item) => (
             <details key={item.q} className="group border-b border-line">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-xl text-ink md:text-2xl [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-lg text-ink md:py-6 md:text-2xl [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <span className="relative size-3 shrink-0 text-gold">
                   <span className="absolute inset-x-0 top-1/2 h-px bg-current" />

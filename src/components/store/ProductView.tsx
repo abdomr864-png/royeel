@@ -203,13 +203,13 @@ export function ProductView({ product }: { product: Product }) {
 
           <div className="min-w-0">
             <Eyebrow>{`${t.product.collection} · ${t.product.categoryName}`}</Eyebrow>
-            <h1 className="mt-3.5 font-display text-[2.5rem] font-medium leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
+            <h1 className="mt-3.5 font-display text-[2rem] font-medium leading-[1.05] text-ink md:text-[3.25rem] rtl:leading-[1.3]">
               <Accent text={name} />
             </h1>
             {pick(product, 'subtitle', locale) ? <p className="mt-2 text-mute">{pick(product, 'subtitle', locale)}</p> : null}
 
             <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-6">
-              <p className="font-display text-[2.5rem] font-semibold leading-none text-burgundy">{price}</p>
+              <p className="font-display text-[2rem] font-semibold leading-none text-burgundy md:text-[2.5rem]">{price}</p>
               <span
                 className={`rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] rtl:text-xs rtl:tracking-normal ${
                   soldOut ? 'bg-ivory-dark text-mute' : 'bg-burgundy text-ivory shadow-[0_4px_10px_-2px_rgba(91,11,24,0.4)]'
@@ -714,7 +714,7 @@ function Description({ product }: { product: Product }) {
   return (
     <section id="description" className="mt-14 rounded-3xl bg-ivory px-5 py-10 md:mt-20 md:p-14">
       <Eyebrow>{t.product.descriptionEyebrow}</Eyebrow>
-      <h2 className="mt-3.5 font-display text-[1.875rem] font-medium leading-[1.1] text-ink md:text-[2.5rem] rtl:leading-[1.4]">
+      <h2 className="mt-3.5 font-display text-[1.625rem] font-medium leading-[1.1] text-ink md:text-[2.5rem] rtl:leading-[1.4]">
         {lead} <em className="text-gold rtl:not-italic">{accent}</em>
       </h2>
       <div className="mt-7 grid items-start gap-8 md:grid-cols-2 md:gap-14">

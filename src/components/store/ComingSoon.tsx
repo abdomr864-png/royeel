@@ -32,7 +32,7 @@ export function ComingSoon({ t, settings }: { t: Dictionary; settings: PublicSet
             {s.eyebrow}
             <span aria-hidden className="h-px w-8 bg-gold/60 lg:hidden" />
           </p>
-          <h1 className="mt-4 font-display text-[2.375rem] font-medium leading-[1.02] md:text-[3.5rem] xl:text-[4rem] rtl:leading-[1.35]">
+          <h1 className="mt-4 font-display text-[2rem] font-medium leading-[1.02] md:text-[3.5rem] xl:text-[4rem] rtl:leading-[1.35]">
             {s.title[0]}
             <br />
             <em className="text-gold-light rtl:not-italic">{s.title[1]}</em>

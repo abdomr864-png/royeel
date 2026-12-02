@@ -36,7 +36,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1280px]">
           <header className="text-center">
             <Eyebrow center>{t.home.catalogEyebrow}</Eyebrow>
-            <h2 className="mt-4 font-display text-[2.25rem] font-medium leading-[1.05] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
+            <h2 className="mt-4 font-display text-[1.875rem] font-medium leading-[1.05] text-ink md:text-[3.125rem] rtl:leading-[1.4]">
               {t.home.catalogTitle[0]} <em className="text-gold rtl:not-italic">{t.home.catalogTitle[1]}</em>
             </h2>
             <p className="mt-3 text-[0.9375rem] text-mute">{t.home.catalogSub}</p>
