@@ -2,7 +2,7 @@ import { getStorefront } from '@/lib/catalog'
 import { getDictionary, getLocale } from '@/lib/i18n/get-dictionary'
 import { productPath } from '@/lib/product'
 import { Logo } from '@/components/brand/Logo'
-import { ProductView } from '@/components/store/ProductView'
+import { HomeHero } from '@/components/store/HomeHero'
 import { Faq, Instagram, Perks, Story } from '@/components/store/Sections'
 import { DetailsGrid, Eyebrow, ProductCard, ShowcaseCard } from '@/components/store/Showcase'
 
@@ -30,9 +30,7 @@ export default async function HomePage() {
   return (
     <main data-boxed className="bg-ivory px-2.5 pb-2.5 pt-2.5 md:px-6 md:pb-6 md:pt-4">
       <div className="mx-auto grid max-w-[1140px] gap-2.5 md:gap-4">
-      <div className="bg-white">
-        <ProductView product={product} embedded />
-      </div>
+      <HomeHero />
       <Perks t={t} whatsapp={Boolean(settings.whatsapp_number)} bankTransfer={settings.payments.bank_transfer} />
 
       <section id="collection" className="scroll-mt-28 bg-ivory-light px-4 py-14 md:px-8 md:py-20">
