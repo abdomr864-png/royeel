@@ -230,19 +230,6 @@ export function ProductView({ product }: { product: Product }) {
               </p>
             )}
 
-            <ul className="mt-6 grid grid-cols-2 gap-2.5">
-              {perks.map((key) => (
-                <li key={key} className="flex items-center gap-2.5 rounded-xl bg-ivory px-3 py-3 text-[0.75rem] leading-snug text-mute rtl:text-[0.8125rem]">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-white text-burgundy">
-                    <PerkIcon name={key} className="size-5" />
-                  </span>
-                  <span>
-                    <strong className="block font-semibold text-ink">{t.perks[key].title}</strong>
-                    {key === 'cod' && settings.payments.bank_transfer ? t.perks.cod.withTransfer : t.perks[key].text}
-                  </span>
-                </li>
-              ))}
-            </ul>
 
             {colors.length ? (
               <div className="mt-7">
@@ -490,6 +477,20 @@ export function ProductView({ product }: { product: Product }) {
                 </Link>
               </p>
             </form>
+
+            <ul className="mt-6 grid grid-cols-2 gap-2.5">
+              {perks.map((key) => (
+                <li key={key} className="flex items-center gap-2.5 rounded-xl bg-ivory px-3 py-3 text-[0.75rem] leading-snug text-mute rtl:text-[0.8125rem]">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-white text-burgundy">
+                    <PerkIcon name={key} className="size-5" />
+                  </span>
+                  <span>
+                    <strong className="block font-semibold text-ink">{t.perks[key].title}</strong>
+                    {key === 'cod' && settings.payments.bank_transfer ? t.perks.cod.withTransfer : t.perks[key].text}
+                  </span>
+                </li>
+              ))}
+            </ul>
 
             {settings.whatsapp_number ? (
               <a
