@@ -95,7 +95,6 @@ export function HomeHero() {
             </span>
             {subtitle ? <span className="mt-1 block text-[0.62em] font-light tracking-[-0.01em] text-mute">{subtitle}</span> : null}
           </h1>
-          <p className="mt-5 line-clamp-3 max-w-[500px] text-[0.9375rem] leading-relaxed text-ink/75 md:text-base">{pick(product, 'description', locale)}</p>
 
           <div className="mt-7 flex w-full flex-col items-center gap-5 md:mt-8 md:w-auto md:flex-row md:gap-7">
             <Link
