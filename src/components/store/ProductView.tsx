@@ -43,8 +43,9 @@ const label =
 
 // Product page: photos on one side; name, price, promises, colours, sizes and
 // the order form on the other, then the description. A bar with the buy
-// buttons follows once the form scrolls away.
-export function ProductView({ product }: { product: Product }) {
+// buttons follows once the form scrolls away. On the home page (embedded) it
+// opens the page, without the breadcrumb and the long description.
+export function ProductView({ product, embedded = false }: { product: Product; embedded?: boolean }) {
   const { locale, settings, addToCart, openPanel } = useStore()
   const t = dictionaryFor(locale)
   const router = useRouter()
@@ -182,8 +183,8 @@ export function ProductView({ product }: { product: Product }) {
 
   return (
     <>
-      <div className="mx-auto max-w-[1280px] px-4 pb-14 pt-5 md:px-8 md:pb-20 md:pt-8">
-        <nav aria-label={name} className="mb-5 flex flex-wrap items-center gap-2 text-[0.8125rem] text-mute md:mb-7">
+      <div className={`mx-auto max-w-[1280px] px-4 md:px-8 ${embedded ? 'py-6 md:py-10' : 'pb-14 pt-5 md:pb-20 md:pt-8'}`}>
+        <nav aria-label={name} hidden={embedded} className="mb-5 flex flex-wrap items-center gap-2 text-[0.8125rem] text-mute md:mb-7">
           <Link href={`/${locale}`} prefetch className="transition-colors hover:text-burgundy">
             {t.nav.home}
           </Link>
@@ -508,7 +509,7 @@ export function ProductView({ product }: { product: Product }) {
           </div>
         </section>
 
-        <Description product={product} />
+        {embedded ? null : <Description product={product} />}
       </div>
 
       <div
